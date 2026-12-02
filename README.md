@@ -1,0 +1,64 @@
+# Photo Gallery
+
+A private photo gallery built with [Laravel for Go](https://laravel.com/go/docs) and an Inertia + React + TypeScript + Tailwind frontend.
+
+![A gallery of photos in a masonry grid, with captions and the cover photo marked](docs/screenshots/gallery.jpg)
+
+## Screenshots
+
+| Your galleries | Full-screen lightbox |
+| --- | --- |
+| ![Gallery cards showing each cover photo and photo count](docs/screenshots/galleries.jpg) | ![A photo open in the lightbox with its caption and navigation](docs/screenshots/lightbox.jpg) |
+
+![The welcome page with Get started and Log in buttons](docs/screenshots/welcome.jpg)
+
+## Features
+
+- Register and log in (login attempts are rate limited).
+- Create galleries that only you can see.
+- Drag and drop many photos at once, with per-file upload progress.
+- Thumbnails are generated in a queued job, with EXIF rotation applied.
+- Caption photos, pick a cover photo, and browse in a full-screen lightbox with keyboard navigation.
+- Deleting a photo or gallery removes its files from storage.
+
+Photos are stored on the private `local` disk and served only through routes that check the gallery belongs to the logged-in user.
+
+## Requirements
+
+- Go (see the version in `go.mod`)
+- Node.js and npm
+- PostgreSQL
+
+## Getting started
+
+```sh
+cp .env.example .env
+go run . key:generate
+```
+
+Set `DATABASE_URL` in `.env` to your PostgreSQL server, then:
+
+```sh
+npm install
+createdb idea
+go run . migrate
+go run . db:seed
+npm run dev
+```
+
+`npm run dev` starts the web server, the queue worker that generates thumbnails, and Vite. Open http://localhost:8000. The seeder creates a `test@example.com` user (see `database/seeders`).
+
+## Development
+
+```sh
+go test ./...
+go vet ./...
+gofmt -w .
+npm run types:check
+npm run check
+npm run build
+```
+
+## License
+
+MIT. See [LICENSE.md](LICENSE.md).
