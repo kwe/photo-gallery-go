@@ -1,6 +1,7 @@
 package models
 
 import (
+	"context"
 	"fmt"
 	"time"
 
@@ -39,7 +40,7 @@ func DeleteGallery(gallery *Gallery) auth.Ability[User] {
 }
 
 func ownsGallery(gallery *Gallery) auth.Ability[User] {
-	return func(user *User) error {
+	return func(_ context.Context, user *User) error {
 		if user.ID != gallery.UserID {
 			return auth.DenyAsNotFound()
 		}
