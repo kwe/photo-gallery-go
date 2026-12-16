@@ -9,7 +9,7 @@ import { thumbnailUrl } from '@/lib/photos';
 import type { Gallery, Photo } from '@/types';
 
 interface GallerySummary extends Gallery {
-    cover_photo?: Photo;
+    cover_photo?: Photo | null;
     photos: Photo[];
     photos_count: number;
 }

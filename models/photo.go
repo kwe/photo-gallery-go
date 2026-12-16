@@ -3,9 +3,13 @@ package models
 import (
 	"fmt"
 	"time"
+
+	"go.laravel.com/model"
 )
 
 type Photo struct {
+	model.Model
+
 	ID              int64     `json:"id"`
 	GalleryID       int64     `json:"gallery_id"`
 	Path            string    `json:"-"`

@@ -14,4 +14,4 @@ var Photo = factory.New(func(fake *factory.Faker) models.Photo {
 		OriginalName: name,
 		Size:         1024,
 	}
-}).For("gallery", Gallery)
+}).For(Gallery)

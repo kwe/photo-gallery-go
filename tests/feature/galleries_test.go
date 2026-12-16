@@ -41,7 +41,7 @@ func TestNewUsersHaveNoGalleries(t *testing.T) {
 func TestUsersOnlySeeTheirOwnGalleries(t *testing.T) {
 	client := tests.New(t)
 	user := client.Create(factories.User)
-	client.Create(factories.Gallery.For("user", user), func(g *models.Gallery) { g.Name = "Mine" })
+	client.Create(factories.Gallery.For(user), func(g *models.Gallery) { g.Name = "Mine" })
 	client.Create(factories.Gallery, func(g *models.Gallery) { g.Name = "Someone else's" })
 
 	client.ActingAs(&user).Get("/galleries").
@@ -55,8 +55,8 @@ func TestUsersOnlySeeTheirOwnGalleries(t *testing.T) {
 func TestGalleryCardsShowTheCoverAndTheNewestPhoto(t *testing.T) {
 	client := tests.New(t)
 	user := client.Create(factories.User)
-	gallery := client.Create(factories.Gallery.For("user", user))
-	photos := client.CreateMany(3, factories.Photo.For("gallery", gallery))
+	gallery := client.Create(factories.Gallery.For(user))
+	photos := client.CreateMany(3, factories.Photo.For(gallery))
 	setCover(t, client, &gallery, photos[0])
 
 	client.ActingAs(&user).Get("/galleries").
@@ -98,8 +98,8 @@ func TestAGalleryNeedsAName(t *testing.T) {
 func TestOwnersCanViewAGalleryWithItsPhotos(t *testing.T) {
 	client := tests.New(t)
 	user := client.Create(factories.User)
-	gallery := client.Create(factories.Gallery.For("user", user))
-	client.CreateMany(2, factories.Photo.For("gallery", gallery))
+	gallery := client.Create(factories.Gallery.For(user))
+	client.CreateMany(2, factories.Photo.For(gallery))
 
 	client.ActingAs(&user).Get(galleryURL(gallery)).
 		AssertInertia("Galleries/Show").
@@ -115,7 +115,7 @@ func TestOwnersCanViewAGalleryWithItsPhotos(t *testing.T) {
 func TestAnEmptyGalleryHasAnEmptyListOfPhotos(t *testing.T) {
 	client := tests.New(t)
 	user := client.Create(factories.User)
-	gallery := client.Create(factories.Gallery.For("user", user))
+	gallery := client.Create(factories.Gallery.For(user))
 
 	client.ActingAs(&user).Get(galleryURL(gallery)).
 		AssertProp("photo_count", 0).
@@ -125,8 +125,8 @@ func TestAnEmptyGalleryHasAnEmptyListOfPhotos(t *testing.T) {
 func TestAGalleryLoadsItsPhotosAPageAtATime(t *testing.T) {
 	client := tests.New(t)
 	user := client.Create(factories.User)
-	gallery := client.Create(factories.Gallery.For("user", user))
-	photos := client.CreateMany(50, factories.Photo.For("gallery", gallery))
+	gallery := client.Create(factories.Gallery.For(user))
+	photos := client.CreateMany(50, factories.Photo.For(gallery))
 
 	first := client.ActingAs(&user).Get(galleryURL(gallery)).
 		AssertInertiaMatches(func(props *webtest.JSON) { props.Count("photos.data", 48) }).
@@ -144,10 +144,10 @@ func TestAGalleryLoadsItsPhotosAPageAtATime(t *testing.T) {
 func TestPhotoUpdatesReturnNewPhotosAndTheOnesAskedAbout(t *testing.T) {
 	client := tests.New(t)
 	user := client.Create(factories.User)
-	gallery := client.Create(factories.Gallery.For("user", user))
-	watched := client.Create(factories.Photo.For("gallery", gallery))
-	unchanged := client.Create(factories.Photo.For("gallery", gallery))
-	uploaded := client.Create(factories.Photo.For("gallery", gallery))
+	gallery := client.Create(factories.Gallery.For(user))
+	watched := client.Create(factories.Photo.For(gallery))
+	unchanged := client.Create(factories.Photo.For(gallery))
+	uploaded := client.Create(factories.Photo.For(gallery))
 	elsewhere := client.Create(factories.Photo)
 
 	client.ActingAs(&user).
@@ -175,7 +175,7 @@ func TestOtherUsersCannotSeeOrChangeAGallery(t *testing.T) {
 func TestOwnersCanRenameAGallery(t *testing.T) {
 	client := tests.New(t)
 	user := client.Create(factories.User)
-	gallery := client.Create(factories.Gallery.For("user", user), func(g *models.Gallery) {
+	gallery := client.Create(factories.Gallery.For(user), func(g *models.Gallery) {
 		g.Description = new("Keep me")
 	})
 
@@ -193,8 +193,8 @@ func TestOwnersCanRenameAGallery(t *testing.T) {
 func TestOwnersCanChooseACoverPhotoFromTheGallery(t *testing.T) {
 	client := tests.New(t)
 	user := client.Create(factories.User)
-	gallery := client.Create(factories.Gallery.For("user", user))
-	photo := client.Create(factories.Photo.For("gallery", gallery))
+	gallery := client.Create(factories.Gallery.For(user))
+	photo := client.Create(factories.Photo.For(gallery))
 
 	client.ActingAs(&user).From(galleryURL(gallery)).
 		PatchJSON(galleryURL(gallery), map[string]any{"cover_photo_id": photo.ID}).
@@ -214,9 +214,9 @@ func TestOwnersCanChooseACoverPhotoFromTheGallery(t *testing.T) {
 func TestACoverPhotoMustBelongToTheGallery(t *testing.T) {
 	client := tests.New(t)
 	user := client.Create(factories.User)
-	gallery := client.Create(factories.Gallery.For("user", user))
-	elsewhere := client.Create(factories.Gallery.For("user", user))
-	photo := client.Create(factories.Photo.For("gallery", elsewhere))
+	gallery := client.Create(factories.Gallery.For(user))
+	elsewhere := client.Create(factories.Gallery.For(user))
+	photo := client.Create(factories.Photo.For(elsewhere))
 
 	client.ActingAs(&user).
 		PatchJSON(galleryURL(gallery), map[string]any{"cover_photo_id": photo.ID}).
@@ -226,12 +226,12 @@ func TestACoverPhotoMustBelongToTheGallery(t *testing.T) {
 func TestDeletingAGalleryRemovesItsPhotosAndFiles(t *testing.T) {
 	client := tests.New(t, laraveltest.FakeDisk())
 	user := client.Create(factories.User)
-	gallery := client.Create(factories.Gallery.For("user", user))
+	gallery := client.Create(factories.Gallery.For(user))
 	original := gallery.Directory() + "/beach.jpg"
 	thumbnail := gallery.Directory() + "/thumbnails/1.jpg"
 	putFile(t, client, original, "original")
 	putFile(t, client, thumbnail, "thumbnail")
-	photo := client.Create(factories.Photo.For("gallery", gallery), func(p *models.Photo) { p.Path = original })
+	photo := client.Create(factories.Photo.For(gallery), func(p *models.Photo) { p.Path = original })
 	setCover(t, client, &gallery, photo)
 
 	client.ActingAs(&user).Delete(galleryURL(gallery)).AssertRedirect("/galleries")
@@ -244,7 +244,7 @@ func TestDeletingAGalleryRemovesItsPhotosAndFiles(t *testing.T) {
 func TestAnEmptyGalleryCanBeDeleted(t *testing.T) {
 	client := tests.New(t, laraveltest.FakeDisk())
 	user := client.Create(factories.User)
-	gallery := client.Create(factories.Gallery.For("user", user))
+	gallery := client.Create(factories.Gallery.For(user))
 
 	client.ActingAs(&user).Delete(galleryURL(gallery)).AssertRedirect("/galleries")
 
