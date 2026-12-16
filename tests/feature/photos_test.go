@@ -22,7 +22,7 @@ func TestOwnersCanUploadAPhoto(t *testing.T) {
 	client := tests.New(t, laraveltest.FakeDisk())
 	queued := queuetest.New(client)
 	user := client.Create(factories.User)
-	gallery := client.Create(factories.Gallery.For("user", user))
+	gallery := client.Create(factories.Gallery.For(user))
 
 	client.ActingAs(&user).From(galleryURL(gallery)).
 		Upload(galleryURL(gallery)+"/photos", nil, webtest.FakeImage("photo", "sunset.png", 640, 480)).
@@ -45,7 +45,7 @@ func TestOwnersCanUploadAPhoto(t *testing.T) {
 func TestUploadedPhotosGetAThumbnail(t *testing.T) {
 	client := tests.New(t, laraveltest.FakeDisk())
 	user := client.Create(factories.User)
-	gallery := client.Create(factories.Gallery.For("user", user))
+	gallery := client.Create(factories.Gallery.For(user))
 
 	client.ActingAs(&user).From(galleryURL(gallery)).
 		Upload(galleryURL(gallery)+"/photos", nil, webtest.FakeImage("photo", "wide.png", 1600, 900)).
@@ -59,7 +59,7 @@ func TestUploadedPhotosGetAThumbnail(t *testing.T) {
 func TestOnlyImagesMayBeUploaded(t *testing.T) {
 	client := tests.New(t, laraveltest.FakeDisk())
 	user := client.Create(factories.User)
-	gallery := client.Create(factories.Gallery.For("user", user))
+	gallery := client.Create(factories.Gallery.For(user))
 
 	client.ActingAs(&user).
 		Upload(galleryURL(gallery)+"/photos", nil, webtest.File{
@@ -76,7 +76,7 @@ func TestPhotosMayBeUpTo20Megabytes(t *testing.T) {
 	client := tests.New(t, laraveltest.FakeDisk())
 	queuetest.New(client)
 	user := client.Create(factories.User)
-	gallery := client.Create(factories.Gallery.For("user", user))
+	gallery := client.Create(factories.Gallery.For(user))
 
 	allowed := webtest.FakeImage("photo", "large.png", 10, 10)
 	allowed.Content = append(allowed.Content, make([]byte, 20<<20-len(allowed.Content))...)
@@ -104,8 +104,8 @@ func TestNobodyElseCanUploadToAGallery(t *testing.T) {
 func TestOwnersCanCaptionAPhoto(t *testing.T) {
 	client := tests.New(t)
 	user := client.Create(factories.User)
-	gallery := client.Create(factories.Gallery.For("user", user))
-	photo := client.Create(factories.Photo.For("gallery", gallery))
+	gallery := client.Create(factories.Gallery.For(user))
+	photo := client.Create(factories.Photo.For(gallery))
 
 	client.ActingAs(&user).Patch(photoURL(photo), url.Values{"caption": {"Golden hour"}}).AssertValid()
 	client.AssertDatabaseHas("photos", db.Values{"id": photo.ID, "caption": "Golden hour"})
@@ -128,7 +128,7 @@ func TestOtherUsersCannotCaptionOrDeleteAPhoto(t *testing.T) {
 func TestAPhotoIsOnlyFoundThroughItsOwnGallery(t *testing.T) {
 	client := tests.New(t)
 	user := client.Create(factories.User)
-	ownGallery := client.Create(factories.Gallery.For("user", user))
+	ownGallery := client.Create(factories.Gallery.For(user))
 	someoneElses := client.Create(factories.Photo)
 	path := fmt.Sprintf("%s/photos/%d", galleryURL(ownGallery), someoneElses.ID)
 
@@ -143,8 +143,8 @@ func TestAPhotoIsOnlyFoundThroughItsOwnGallery(t *testing.T) {
 func TestDeletingAPhotoRemovesItsFiles(t *testing.T) {
 	client := tests.New(t, laraveltest.FakeDisk())
 	user := client.Create(factories.User)
-	gallery := client.Create(factories.Gallery.For("user", user))
-	photo := client.Create(factories.Photo.For("gallery", gallery), withFiles)
+	gallery := client.Create(factories.Gallery.For(user))
+	photo := client.Create(factories.Photo.For(gallery), withFiles)
 	setCover(t, client, &gallery, photo)
 	putFile(t, client, photo.Path, "original")
 	putFile(t, client, *photo.ThumbnailPath, "thumbnail")
@@ -159,8 +159,8 @@ func TestDeletingAPhotoRemovesItsFiles(t *testing.T) {
 func TestOwnersCanViewAPhotoAndItsThumbnail(t *testing.T) {
 	client := tests.New(t, laraveltest.FakeDisk())
 	user := client.Create(factories.User)
-	gallery := client.Create(factories.Gallery.For("user", user))
-	photo := client.Create(factories.Photo.For("gallery", gallery), withFiles)
+	gallery := client.Create(factories.Gallery.For(user))
+	photo := client.Create(factories.Photo.For(gallery), withFiles)
 	putFile(t, client, photo.Path, "original bytes")
 	putFile(t, client, *photo.ThumbnailPath, "thumbnail bytes")
 
@@ -171,8 +171,8 @@ func TestOwnersCanViewAPhotoAndItsThumbnail(t *testing.T) {
 func TestTheThumbnailFallsBackToTheOriginalUntilItIsReady(t *testing.T) {
 	client := tests.New(t, laraveltest.FakeDisk())
 	user := client.Create(factories.User)
-	gallery := client.Create(factories.Gallery.For("user", user))
-	photo := client.Create(factories.Photo.For("gallery", gallery))
+	gallery := client.Create(factories.Gallery.For(user))
+	photo := client.Create(factories.Photo.For(gallery))
 	putFile(t, client, photo.Path, "original bytes")
 
 	client.ActingAs(&user).Get(photoURL(photo) + "/thumbnail").AssertOK().AssertSee("original bytes")
@@ -182,8 +182,8 @@ func TestBrowsersMayKeepPhotosPrivately(t *testing.T) {
 	client := tests.New(t, laraveltest.FakeDisk())
 	user := client.Create(factories.User)
 	intruder := client.Create(factories.User)
-	gallery := client.Create(factories.Gallery.For("user", user))
-	photo := client.Create(factories.Photo.For("gallery", gallery))
+	gallery := client.Create(factories.Gallery.For(user))
+	photo := client.Create(factories.Photo.For(gallery))
 	putFile(t, client, photo.Path, "original bytes")
 
 	for _, image := range []string{"/file", "/thumbnail"} {

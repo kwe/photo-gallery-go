@@ -6,9 +6,12 @@ import (
 	"time"
 
 	"go.laravel.com/auth"
+	"go.laravel.com/model"
 )
 
 type Gallery struct {
+	model.Model
+
 	ID           int64     `json:"id"`
 	UserID       int64     `json:"user_id"`
 	Name         string    `json:"name"`

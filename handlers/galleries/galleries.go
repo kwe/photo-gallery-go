@@ -62,7 +62,7 @@ func Index(r *web.Request) *web.Response {
 	galleries, err := model.Query[models.Gallery]().
 		WhereEq("user_id", models.CurrentUser(r).ID).
 		With("cover_photo").
-		WithQuery("photos", func(photos *model.Builder[models.Photo]) *model.Builder[models.Photo] {
+		WithWhere("photos", func(photos *model.Builder[models.Photo]) *model.Builder[models.Photo] {
 			return newestFirst(photos).Limit(1)
 		}).
 		WithCount("photos").
