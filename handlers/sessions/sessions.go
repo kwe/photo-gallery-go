@@ -35,7 +35,7 @@ func Store(r *web.Request) *web.Response {
 	}
 
 	limit := rate.PerMinute(5)
-	key := "login:" + form.Email + "|" + r.IP()
+	key := "login:" + form.Email + "|" + r.IPNetwork()
 
 	if _, err := rate.Check(r, key, limit); err != nil {
 		if tooMany, ok := errors.AsType[*rate.TooManyAttemptsError](err); ok {
